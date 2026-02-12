@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../auth/[...nextauth]/options";
 import dbConnect from "@/lib/dbConnect";
@@ -8,11 +8,13 @@ import Gym from "@/model/Gym";
    GET → Single Gym by ID
 ======================= */
 export async function GET(
-  request: Request,
-  { params }: { params: { gymId: string } }
+  request: NextRequest,
+  context: { params: Promise<{ gymId: string }> }
 ) {
   try {
     await dbConnect();
+
+    const { gymId } = await context.params;
 
     const session = await getServerSession(authOptions);
 
@@ -24,7 +26,7 @@ export async function GET(
     }
 
     const gym = await Gym.findOne({
-      _id: params.gymId,
+      _id: gymId,
       ownerId: session.user.id,
     });
 
@@ -51,13 +53,17 @@ export async function GET(
   }
 }
 
-
+/* =======================
+   PUT → Update Gym
+======================= */
 export async function PUT(
-  request: Request,
-  { params }: { params: { gymId: string } }
+  request: NextRequest,
+  context: { params: Promise<{ gymId: string }> }
 ) {
   try {
     await dbConnect();
+
+    const { gymId } = await context.params;
 
     const session = await getServerSession(authOptions);
 
@@ -72,7 +78,7 @@ export async function PUT(
 
     const updatedGym = await Gym.findOneAndUpdate(
       {
-        _id: params.gymId,
+        _id: gymId,
         ownerId: session.user.id,
       },
       body,
@@ -102,13 +108,17 @@ export async function PUT(
   }
 }
 
-
+/* =======================
+   DELETE → Delete Gym
+======================= */
 export async function DELETE(
-  request: Request,
-  { params }: { params: { gymId: string } }
+  request: NextRequest,
+  context: { params: Promise<{ gymId: string }> }
 ) {
   try {
     await dbConnect();
+
+    const { gymId } = await context.params;
 
     const session = await getServerSession(authOptions);
 
@@ -120,7 +130,7 @@ export async function DELETE(
     }
 
     const deletedGym = await Gym.findOneAndDelete({
-      _id: params.gymId,
+      _id: gymId,
       ownerId: session.user.id,
     });
 

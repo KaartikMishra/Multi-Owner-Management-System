@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]/options";
 import dbConnect from "@/lib/dbConnect";
@@ -43,7 +43,7 @@ export async function GET() {
 /* =======================
    POST → Create Gym
 ======================= */
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
     await dbConnect();
 
@@ -58,7 +58,6 @@ export async function POST(request: Request) {
 
     const body = await request.json();
 
-    // optional: check if gym already exists
     const existingGym = await Gym.findOne({
       ownerId: session.user.id,
     });
