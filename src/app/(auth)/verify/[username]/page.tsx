@@ -1,4 +1,4 @@
- 'use client'
+'use client'
 import { toast } from "sonner"
 import { verifySchema } from "@/schemas/verifySchema"
 import { useParams, useRouter } from "next/navigation"
@@ -7,9 +7,9 @@ import * as z from 'zod'
 import { zodResolver } from "@hookform/resolvers/zod"
 import axios, { AxiosError } from "axios"
 import { ApiResponse } from "@/types/ApiResponse"
-import { Form,FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
-import { Button } from "@react-email/components"
+import { Button } from "@/components/ui/button"
 
 const verifyAccount = () => {
     const router = useRouter()

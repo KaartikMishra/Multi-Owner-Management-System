@@ -10,12 +10,14 @@ export async function proxy(request : NextRequest){
             url.pathname.startsWith('sign-in')||
             url.pathname.startsWith('sign-up')||
             url.pathname.startsWith('verify')||
-            url.pathname.startsWith('/')
+            url.pathname.startsWith('/')||
+            url.pathname.startsWith('/dashboard')
         )
-    ){
-        return NextResponse.redirect(new URL('/dashboard', request.url)) 
+    )
+    {
+        // return NextResponse.redirect(new URL('/dashboard', request.url)) 
     }
-     //return NextResponse.redirect(new URL('/sign-in', request.url)) 
+    //  return NextResponse.redirect(new URL('/sign-in', request.url)) 
 }
 
 export const config ={

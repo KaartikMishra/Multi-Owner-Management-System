@@ -62,12 +62,12 @@ export async function POST(request: Request) {
       await newUser.save();
     }
 
-    // ✅ SAFE EMAIL IMPLEMENTATION (IMPORTANT PART)
+
     try {
       await sendVerificationEmail(email, username, verifyCode);
     } catch (emailError) {
       console.error('Verification email failed:', emailError);
-      // ❗ Email fail hone par bhi signup successful rahega
+    
     }
 
     return Response.json(
