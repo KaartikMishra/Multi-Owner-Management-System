@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { signOut } from "next-auth/react"; // ✅ logout ke liye
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface Gym {
@@ -59,9 +60,23 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold">Dashboard</h1>
+      
+      {/* 🔥 Header + Logout */}
+      <div className="flex items-center justify-between">
+        <h1 className="text-3xl font-bold">Dashboard</h1>
+
+        <button
+          onClick={() =>
+            signOut({ callbackUrl: "/sign-in" }) // logout ke baad redirect
+          }
+          className="px-4 py-2 bg-red-400 text-white rounded hover:bg-red-500"
+        >
+          SignOut
+        </button>
+      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        
         {/* Gym */}
         <Card>
           <CardHeader>
@@ -121,6 +136,7 @@ export default function DashboardPage() {
             </p>
           </CardContent>
         </Card>
+
       </div>
     </div>
   );
