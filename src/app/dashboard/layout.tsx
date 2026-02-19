@@ -19,7 +19,7 @@ export default async function DashboardLayout({
       <div className="flex min-h-screen">
         {/* Sidebar */}
         <aside className="w-64 bg-gray-900 text-white p-5">
-          <h2 className="text-xl font-bold mb-6">Gym Dashboard</h2>
+          <h2 className="text-xl font-bold mb-6"> Dashboard</h2>
 
           <nav className="space-y-3">
             <a href="/dashboard" className="block hover:text-gray-300">
