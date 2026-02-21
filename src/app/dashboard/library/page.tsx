@@ -45,6 +45,16 @@ interface Book {
   availableQuantity: number;
 }
 
+interface BookIssue {
+  _id: string;
+  studentId: { _id: string; name: string };
+  bookId: { _id: string; titile: string };
+  issueDate: string;
+  duedate: string;
+  returnDate?: string;
+  status: "issued" | "returned";
+}
+
 export default function LibraryPage() {
   const [library, setLibrary] = useState<LibraryType | null>(null);
   const [students, setStudents] = useState<StudentType[]>([]);
@@ -66,6 +76,15 @@ export default function LibraryPage() {
     author: "",
     totalQuantity: 1,
     availableQuantity: 1,
+  });
+
+  // BOOK ISSUE STATE
+  const [bookIssues, setBookIssues] = useState<BookIssue[]>([]);
+  const [openIssueModal, setOpenIssueModal] = useState(false);
+  const [issueForm, setIssueForm] = useState({
+    studentId: "",
+    bookId: "",
+    duedate: "",
   });
 
   // ==============================
@@ -100,6 +119,19 @@ export default function LibraryPage() {
   };
 
   // ==============================
+  // FETCH BOOK ISSUES
+  // ==============================
+  const fetchBookIssues = async () => {
+    try {
+      const res = await fetch("/api/book-issue");
+      const data = await res.json();
+      if (data.success) setBookIssues(data.data || []);
+    } catch (err) {
+      console.error("Fetch book issues error", err);
+    }
+  };
+
+  // ==============================
   // LOAD PAGE
   // ==============================
   useEffect(() => {
@@ -115,6 +147,7 @@ export default function LibraryPage() {
     if (library?._id) {
       fetchStudents(library._id);
       fetchBooks();
+      fetchBookIssues();
     }
   }, [library]);
 
@@ -233,6 +266,53 @@ export default function LibraryPage() {
       fetchBooks();
     } catch (err) {
       console.error("Delete error", err);
+    }
+  };
+
+  // ==============================
+  // BOOK ISSUE FUNCTIONS
+  // ==============================
+  const resetIssueForm = () => {
+    setIssueForm({ studentId: "", bookId: "", duedate: "" });
+  };
+
+  const handleIssueSubmit = async () => {
+    try {
+      const res = await fetch("/api/book-issue", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(issueForm),
+      });
+
+      const data = await res.json();
+      if (data.success) {
+        setOpenIssueModal(false);
+        resetIssueForm();
+        fetchBookIssues();
+        fetchBooks(); // Refresh book quantities
+      } else {
+        alert(data.message || "Failed to issue book");
+      }
+    } catch (err) {
+      console.error("Issue book error", err);
+    }
+  };
+
+  const handleReturnBook = async (issueId: string) => {
+    if (!confirm("Mark this book as returned?")) return;
+
+    try {
+      const res = await fetch(`/api/book-issue/${issueId}`, { method: "PUT" });
+      const data = await res.json();
+
+      if (data.success) {
+        fetchBookIssues();
+        fetchBooks(); // Refresh book quantities
+      } else {
+        alert(data.message || "Failed to return book");
+      }
+    } catch (err) {
+      console.error("Return error", err);
     }
   };
 
@@ -442,6 +522,115 @@ export default function LibraryPage() {
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* ================= BOOK ISSUES ================= */}
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle>Issued Books</CardTitle>
+
+          <Dialog open={openIssueModal} onOpenChange={setOpenIssueModal}>
+            <DialogTrigger asChild>
+              <Button onClick={resetIssueForm}>
+                <Plus className="w-4 h-4 mr-2" /> Issue Book
+              </Button>
+            </DialogTrigger>
+
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Issue Book to Student</DialogTitle>
+              </DialogHeader>
+
+              <div className="space-y-4">
+                <select
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  value={issueForm.studentId}
+                  onChange={(e) => setIssueForm({ ...issueForm, studentId: e.target.value })}
+                >
+                  <option value="">Select Student</option>
+                  {students.map((s) => (
+                    <option key={s._id} value={s._id}>{s.name} ({s.phone})</option>
+                  ))}
+                </select>
+
+                <select
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  value={issueForm.bookId}
+                  onChange={(e) => setIssueForm({ ...issueForm, bookId: e.target.value })}
+                >
+                  <option value="">Select Book</option>
+                  {books.filter(b => b.availableQuantity > 0).map((b) => (
+                    <option key={b._id} value={b._id}>{b.titile} ({b.availableQuantity} available)</option>
+                  ))}
+                </select>
+
+                <div className="space-y-1">
+                  <label className="text-sm text-gray-500">Due Date</label>
+                  <Input
+                    type="date"
+                    value={issueForm.duedate}
+                    onChange={(e) => setIssueForm({ ...issueForm, duedate: e.target.value })}
+                  />
+                </div>
+              </div>
+
+              <DialogFooter>
+                <Button onClick={handleIssueSubmit} disabled={!issueForm.studentId || !issueForm.bookId || !issueForm.duedate}>
+                  Issue Book
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </CardHeader>
+
+        <CardContent>
+          {bookIssues.length === 0 ? (
+            <p className="text-gray-500">No books are currently issued.</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Student</TableHead>
+                  <TableHead>Book</TableHead>
+                  <TableHead>Issue Date</TableHead>
+                  <TableHead>Due Date</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+
+              <TableBody>
+                {bookIssues.map((issue) => (
+                  <TableRow key={issue._id}>
+                    <TableCell className="font-medium">{issue.studentId?.name || "Unknown"}</TableCell>
+                    <TableCell>{issue.bookId?.titile || "Unknown"}</TableCell>
+                    <TableCell>{new Date(issue.issueDate).toLocaleDateString()}</TableCell>
+                    <TableCell className={new Date(issue.duedate) < new Date() && issue.status === "issued" ? "text-red-500 font-medium" : ""}>
+                      {new Date(issue.duedate).toLocaleDateString()}
+                    </TableCell>
+                    <TableCell>
+                      <span className={`px-2 py-1 rounded text-xs font-semibold ${issue.status === "returned" ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700"
+                        }`}>
+                        {issue.status.toUpperCase()}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      {issue.status === "issued" && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleReturnBook(issue._id)}
+                        >
+                          Return Book
+                        </Button>
+                      )}
                     </TableCell>
                   </TableRow>
                 ))}

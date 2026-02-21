@@ -1,45 +1,51 @@
-import mongoose,{Schema,Document} from "mongoose";
+import mongoose, { Schema, Document } from "mongoose";
 
-export  interface BookIssue extends Document{
-    studentId : mongoose.Types.ObjectId;
-    bookId : mongoose.Types.ObjectId;
-    issueDate : Date;
-    duedate : Date;
-    returnDate : Date;
+export interface BookIssue extends Document {
+    libraryId: mongoose.Types.ObjectId;
+    studentId: mongoose.Types.ObjectId;
+    bookId: mongoose.Types.ObjectId;
+    issueDate: Date;
+    duedate: Date;
+    returnDate?: Date;
     status: "issued" | "returned";
 }
 
 
-const BookIssueSchema : Schema<BookIssue> = new Schema({
-      studentId : {
-        type : mongoose.Types.ObjectId,
-        ref : "Student",
-        required : true
+const BookIssueSchema: Schema<BookIssue> = new Schema({
+    libraryId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Library",
+        required: true
     },
-    bookId : {
-        type : mongoose.Types.ObjectId,
-        ref : "library",
-        required : true
+    studentId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Student",
+        required: true
     },
-    issueDate : {
-        type : Date,
-        default : Date.now
+    bookId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Books",
+        required: true
     },
-    duedate : {
-        type : Date,
-        required : true
+    issueDate: {
+        type: Date,
+        default: Date.now
     },
-    returnDate : {
-        type : Date,
+    duedate: {
+        type: Date,
+        required: true
     },
-    status : {
-        type : String,
-        enum : ["issued","returned"],
-        default : "issued"
+    returnDate: {
+        type: Date,
+    },
+    status: {
+        type: String,
+        enum: ["issued", "returned"],
+        default: "issued"
     }
-},{timestamps :  true});
+}, { timestamps: true });
 
 const BookIssueModel = (mongoose.models.BookIssue as mongoose.Model<BookIssue>) ||
-mongoose.model<BookIssue>("BookIssue",BookIssueSchema);
+    mongoose.model<BookIssue>("BookIssue", BookIssueSchema);
 
 export default BookIssueModel;
