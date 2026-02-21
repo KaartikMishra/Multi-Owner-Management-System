@@ -5,6 +5,8 @@ import dbConnect from "@/lib/dbConnect";
 import StudentModel from "@/model/Student";
 import LibraryModel from "@/model/Library";
 
+export const dynamic = "force-dynamic";
+
 
 // ============================================
 // GET ALL STUDENTS OF CURRENT LIBRARY

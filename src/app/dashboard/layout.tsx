@@ -28,13 +28,8 @@ export default async function DashboardLayout({
             <a href="/dashboard/gym" className="block hover:text-gray-300">
               Gym
             </a>
-            <a href="/dashboard/members" className="block hover:text-gray-300">
-              Members
-            </a>
-
-            {/* 🔥 Equipment tab added */}
-            <a href="/dashboard/equipment" className="block hover:text-gray-300">
-              Equipment
+            <a href="/dashboard/library" className="block hover:text-gray-300">
+             library
             </a>
           </nav>
         </aside>

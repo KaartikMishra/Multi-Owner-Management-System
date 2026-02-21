@@ -6,6 +6,8 @@ import GymModel from "@/model/Gym";
 import MemberModel from "@/model/GymMember";
 import { success } from "zod";
 
+export const dynamic = "force-dynamic";
+
 export async function POST(request: Request) {
   try {
     await dbConnect();
@@ -13,9 +15,9 @@ export async function POST(request: Request) {
     const session = await getServerSession(authOptions);
     if (!session?.user?._id) {
       return NextResponse.json({
-        success : false,
-        message : "Unauthorized",
-      },{status : 401})
+        success: false,
+        message: "Unauthorized",
+      }, { status: 401 })
     }
 
     const { name, phone, plan } = await request.json();
@@ -27,7 +29,7 @@ export async function POST(request: Request) {
       );
     }
 
-  
+
     let finalPlan: "Monthly" | "Yearly";
 
     if (plan === "1" || plan === 1) {
@@ -41,7 +43,7 @@ export async function POST(request: Request) {
       );
     }
 
-    
+
     const expiryDate = new Date();
     if (finalPlan === "Monthly") {
       expiryDate.setMonth(expiryDate.getMonth() + 1);

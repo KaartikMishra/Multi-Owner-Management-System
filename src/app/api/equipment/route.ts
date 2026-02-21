@@ -6,6 +6,8 @@ import Gym from "@/model/Gym";
 import Equipment from "@/model/Equipment";
 import cloudinary from "@/lib/cloudinary";
 
+export const dynamic = "force-dynamic";
+
 // 🔹 Helper: Get logged-in user id
 async function getSessionUserId() {
   const session = await getServerSession(authOptions);
