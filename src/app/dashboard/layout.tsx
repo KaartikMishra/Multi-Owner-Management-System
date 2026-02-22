@@ -2,6 +2,7 @@
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { authOptions } from "@/app/api/auth/[...nextauth]/options";
+import { DashboardShell } from "@/components/dashboard-shell";
 
 export default async function DashboardLayout({
   children,
@@ -16,27 +17,9 @@ export default async function DashboardLayout({
     }
 
     return (
-      <div className="flex min-h-screen">
-        {/* Sidebar */}
-        <aside className="w-64 bg-gray-900 text-white p-5">
-          <h2 className="text-xl font-bold mb-6"> Dashboard</h2>
-
-          <nav className="space-y-3">
-            <a href="/dashboard" className="block hover:text-gray-300">
-              Dashboard
-            </a>
-            <a href="/dashboard/gym" className="block hover:text-gray-300">
-              Gym
-            </a>
-            <a href="/dashboard/library" className="block hover:text-gray-300">
-             library
-            </a>
-          </nav>
-        </aside>
-
-        {/* Main content */}
-        <main className="flex-1 bg-gray-100 p-6">{children}</main>
-      </div>
+      <DashboardShell user={session.user}>
+        {children}
+      </DashboardShell>
     );
   } catch (error) {
     console.error("Dashboard layout error:", error);
