@@ -5,7 +5,7 @@ export interface Equipment extends Document{
     gymId : mongoose.Types.ObjectId
     name  : string;
     quantity : number;
-    condition : "new" | "good" | "average" | "poor";
+    condition : "New" | "Good" | "Average" | "Poor";
     imageUrl?: string;
     isActive : boolean;
 }
@@ -31,8 +31,8 @@ const EquipmentSchema : Schema<Equipment> = new Schema(
     },
     condition : {
         type : String,
-        enum : ["new","good","average","poor"],
-        default : "good"
+        enum : ["New","Good","Average","Poor"],
+        default : "Good"
     },
     imageUrl : {
         type : String
